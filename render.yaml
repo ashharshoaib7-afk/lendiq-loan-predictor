@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: lendiq-loan-predictor
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: LENDIQ_APPROVE_PD_THRESHOLD
+        value: "0.14"
+      - key: LENDIQ_REVIEW_PD_THRESHOLD
+        value: "0.26"
+      - key: LENDIQ_DB_PATH
+        value: /app/data/lendiq.db

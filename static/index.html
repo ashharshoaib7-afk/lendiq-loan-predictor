@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LendIQ — Smart Loan Underwriting &amp; Credit Risk Platform</title>
+  <meta name="description" content="Calibrated, monotonic, and explainable smart loan prediction and underwriting platform." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=2.1" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="28" height="28" rx="8" fill="#0F172A"/>
+            <path d="M7.5 19.5V12.5L14 8L20.5 12.5V19.5" stroke="#818CF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10.5 16L13 18.2L17.8 12.8" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Lend<span>IQ</span></div>
+          <div class="brand-sub">Smart Credit Underwriting</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <button class="nav-tab active" data-tab="underwrite">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5L16.5 5.5V10.2C16.5 13.9 13.7 16.9 10 18C6.3 16.9 3.5 13.9 3.5 10.2V5.5L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.3 10.2L9.2 12.1L13 8.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Underwrite</span>
+        </button>
+        <button class="nav-tab" data-tab="portfolio">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="4" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 8.2H17M7.5 12H10.5M12.5 12H14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Portfolio &amp; Batch</span>
+        </button>
+        <button class="nav-tab" data-tab="model">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M3.5 15.5L7.5 10.5L11 13L16.5 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 16.5H16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Model &amp; Risk Lab</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="model-pill" id="header-model-pill" title="Live ML Engine Status">
+          <span class="status-dot"></span>
+          <span>Ensemble Ready</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-print-memo" title="Print or save underwriting memo as PDF">
+          <svg viewBox="0 0 20 20" fill="none" class="icon-sm"><path d="M5.5 7V3.5H14.5V7M5.5 14H4A1.5 1.5 0 012.5 12.5V8.5A1.5 1.5 0 014 7H16A1.5 1.5 0 0117.5 8.5V12.5A1.5 1.5 0 0116 14H14.5M5.5 11.5H14.5V16.5H5.5V11.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Memo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: UNDERWRITE ==================== -->
+    <section class="tab-panel active" id="tab-underwrite">
+      <!-- Quick Presets Bar -->
+      <div class="presets-bar">
+        <div class="presets-label">
+          <span>Quick Borrower Profiles:</span>
+        </div>
+        <div class="presets-list" id="presets-container"></div>
+        <div class="policy-cutoff-inline">
+          <label for="live-cutoff-slider">Approve Risk &lt; <strong id="live-cutoff-label">24%</strong></label>
+          <input type="range" id="live-cutoff-slider" min="10" max="50" step="1" value="24" />
+        </div>
+      </div>
+
+      <div class="underwrite-grid">
+        <!-- LEFT: APPLICANT INPUT FORM -->
+        <aside class="form-column">
+          <form id="loan-form" autocomplete="off">
+            <!-- Section 1: Borrower & Income -->
+            <div class="card form-card">
+              <div class="card-head">
+                <div>
+                  <h3>1. Borrower &amp; Income</h3>
+                  <p>Age checked for legal capacity (18+) &amp; loan maturity (≤80 yrs)</p>
+                </div>
+                <span class="mini-pill" id="maturity-age-pill">Matures at 37y</span>
+              </div>
+              <div class="field-grid cols-2">
+                <div class="field">
+                  <label for="f-name">Applicant Name</label>
+                  <input type="text" id="f-name" name="applicant_name" value="Samira Khan" placeholder="e.g. Jordan Patel" />
+                </div>
+                <div class="field">
+                  <label for="f-age">Applicant Age (yrs)</label>
+                  <input type="number" id="f-age" name="age" min="16" max="95" step="1" value="33" />
+                </div>
+                <div class="field">
+                  <label for="f-income">Annual Income ($)</label>
+                  <input type="number" id="f-income" name="annual_income" min="3000" max="5000000" step="1000" value="56000" />
+                </div>
+                <div class="field">
+                  <label for="f-co-income">Co-Applicant Income ($/yr)</label>
+                  <input type="number" id="f-co-income" name="coapplicant_annual_income" min="0" max="5000000" step="1000" value="18000" />
+                </div>
+                <div class="field">
+                  <label for="f-emp-status">Employment Status</label>
+                  <select id="f-emp-status" name="employment_status">
+                    <option value="employed">Employed (Salaried)</option>
+                    <option value="self_employed">Self-Employed</option>
+                    <option value="contract">Contract / 1099</option>
+                    <option value="retired">Retired</option>
+                    <option value="unemployed">Unemployed</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-emp-years">Employment Tenure (yrs)</label>
+                  <input type="number" id="f-emp-years" name="employment_years" min="0" max="50" step="0.5" value="4.5" />
+                </div>
+                <div class="field">
+                  <label for="f-area">Property Area</label>
+                  <select id="f-area" name="property_area">
+                    <option value="Semiurban">Semiurban</option>
+                    <option value="Urban">Urban</option>
+                    <option value="Rural">Rural</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-education">Education</label>
+                  <select id="f-education" name="education">
+                    <option value="Graduate">Graduate</option>
+                    <option value="Not Graduate">Not Graduate</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-dependents">Dependents</label>
+                  <select id="f-dependents" name="dependents">
+                    <option value="0">0</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3+">3+</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-home">Home Ownership</label>
+                  <select id="f-home" name="home_ownership">
+                    <option value="mortgage" selected>Mortgage</option>
+                    <option value="own">Own Outright</option>
+                    <option value="rent">Rent</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="field span-2 toggles-row">
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="f-verified" name="income_verified" checked />
+                    <span>Income Verified</span>
+                  </label>
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="f-married" name="married" checked />
+                    <span>Married</span>
+                  </label>
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="f-cosigner" name="has_cosigner" />
+                    <span>Co-signer</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Credit Profile -->
+            <div class="card form-card">
+              <div class="card-head">
+                <div>
+                  <h3>2. Credit Profile</h3>
+                  <p>Bureau metrics and recent repayment behavior</p>
+                </div>
+                <span class="mini-pill" id="score-band-pill">Good</span>
+              </div>
+              <div class="field-grid cols-2">
+                <div class="field span-2">
+                  <div class="label-row">
+                    <label for="f-credit-score">Credit Score (300–850)</label>
+                    <strong class="mono val-badge" id="val-credit-score">684</strong>
+                  </div>
+                  <input type="range" id="r-credit-score" min="350" max="850" step="1" value="684" class="slider-score" />
+                  <input type="hidden" id="f-credit-score" name="credit_score" value="684" />
+                  <div class="range-ticks"><span>350</span><span>580 Fair</span><span>670 Good</span><span>740 Very Good</span><span>850</span></div>
+                </div>
+
+                <div class="field span-2">
+                  <div class="label-row">
+                    <label for="f-util">Revolving Credit Utilization (%)</label>
+                    <strong class="mono val-badge" id="val-util">52%</strong>
+                  </div>
+                  <input type="range" id="r-util" min="0" max="100" step="1" value="52" />
+                  <input type="hidden" id="f-util" name="credit_utilization" value="52" />
+                  <div class="range-ticks"><span>0%</span><span>30% Ideal</span><span>60%</span><span>100%</span></div>
+                </div>
+
+                <div class="field">
+                  <label for="f-history">Credit History (yrs)</label>
+                  <input type="number" id="f-history" name="credit_history_years" min="0" max="55" step="0.5" value="7.5" />
+                </div>
+                <div class="field">
+                  <label for="f-lines">Open Credit Lines</label>
+                  <input type="number" id="f-lines" name="open_credit_lines" min="0" max="50" step="1" value="8" />
+                </div>
+                <div class="field">
+                  <label for="f-delinq">Delinquencies (2 yrs)</label>
+                  <input type="number" id="f-delinq" name="delinquencies_2y" min="0" max="15" step="1" value="0" />
+                </div>
+                <div class="field">
+                  <label for="f-inq">Inquiries (6 mos)</label>
+                  <input type="number" id="f-inq" name="inquiries_6m" min="0" max="15" step="1" value="2" />
+                </div>
+                <div class="field span-2">
+                  <label for="f-pubrec">Public Records (Bankruptcies / Liens)</label>
+                  <input type="number" id="f-pubrec" name="public_records" min="0" max="6" step="1" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Debt & Liquidity -->
+            <div class="card form-card">
+              <div class="card-head">
+                <div>
+                  <h3>3. Debt &amp; Liquidity</h3>
+                  <p>Existing obligations and emergency cash cushion</p>
+                </div>
+              </div>
+              <div class="field-grid cols-2">
+                <div class="field">
+                  <label for="f-debt">Monthly Debt Payments ($)</label>
+                  <input type="number" id="f-debt" name="monthly_debt_payments" min="0" max="100000" step="50" value="1450" />
+                </div>
+                <div class="field">
+                  <label for="f-savings">Liquid Savings ($)</label>
+                  <input type="number" id="f-savings" name="liquid_savings" min="0" max="5000000" step="500" value="11500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 4: Loan Request -->
+            <div class="card form-card">
+              <div class="card-head">
+                <div>
+                  <h3>4. Loan Request</h3>
+                  <p>Principal exposure, repayment horizon &amp; purpose</p>
+                </div>
+              </div>
+              <div class="field-grid cols-2">
+                <div class="field span-2">
+                  <div class="label-row">
+                    <label for="f-amount">Requested Loan Amount ($)</label>
+                    <strong class="mono val-badge" id="val-amount">$128,000</strong>
+                  </div>
+                  <input type="range" id="r-amount" min="10000" max="500000" step="2000" value="128000" />
+                  <input type="number" id="f-amount" name="loan_amount" min="1000" max="1000000" step="1000" value="128000" class="mt-xs" />
+                </div>
+                <div class="field span-2">
+                  <label>Loan Tenure (Months)</label>
+                  <div class="term-pills" id="term-pills">
+                    <button type="button" data-term="36">36m</button>
+                    <button type="button" data-term="60">60m</button>
+                    <button type="button" data-term="120">120m</button>
+                    <button type="button" data-term="180">180m</button>
+                    <button type="button" data-term="240">240m</button>
+                    <button type="button" data-term="360" class="active">360m</button>
+                    <button type="button" data-term="480">480m</button>
+                  </div>
+                  <input type="number" id="f-term" name="loan_term_months" min="12" max="480" step="12" value="360" class="mt-xs" />
+                </div>
+                <div class="field span-2">
+                  <label for="f-purpose">Loan Purpose</label>
+                  <select id="f-purpose" name="loan_purpose">
+                    <option value="home_loan" selected>Home / Property Loan</option>
+                    <option value="debt_consolidation">Debt Consolidation</option>
+                    <option value="home_improvement">Home Improvement</option>
+                    <option value="auto">Auto / Vehicle</option>
+                    <option value="education">Education</option>
+                    <option value="medical">Medical Expenses</option>
+                    <option value="major_purchase">Major Purchase</option>
+                    <option value="small_business">Small Business</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-block" id="btn-evaluate">
+                Evaluate Application
+              </button>
+              <button type="button" class="btn btn-secondary btn-block" id="btn-save-queue">
+                Save to Underwriting Queue
+              </button>
+            </div>
+          </form>
+        </aside>
+
+        <!-- RIGHT: LIVE DECISION STUDIO -->
+        <section class="results-column" id="results-studio">
+          <!-- Hero Decision Banner -->
+          <div class="card hero-decision" id="hero-decision-card">
+            <div class="hero-top">
+              <div class="hero-gauge-wrap">
+                <div id="health-gauge"></div>
+              </div>
+              <div class="hero-summary">
+                <div class="decision-badges">
+                  <span class="decision-badge" id="out-decision-badge">EVALUATING</span>
+                  <span class="tier-badge" id="out-tier-badge">Tier —</span>
+                </div>
+                <h2 class="hero-title" id="out-applicant-heading">Samira Khan</h2>
+                <p class="hero-verdict" id="out-decision-summary">Computing calibrated risk score and underwriting policy rules…</p>
+
+                <div class="prob-grid">
+                  <div class="prob-box">
+                    <span class="prob-label">Approval Prob.</span>
+                    <span class="prob-value mono" id="out-approval-prob">—</span>
+                  </div>
+                  <div class="prob-box">
+                    <span class="prob-label">Adverse Risk (PD)</span>
+                    <span class="prob-value mono" id="out-pd">—</span>
+                  </div>
+                  <div class="prob-box">
+                    <span class="prob-label">614-Row ML Base</span>
+                    <span class="prob-value mono sub-consensus" id="out-consensus">—</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5 Priority Underwriting Factors Spotlight -->
+            <div id="priority-5-strip" class="priority-5-strip"></div>
+
+            <!-- Policy Knockout / Review Flags -->
+            <div id="out-policy-flags" class="policy-flags hidden"></div>
+          </div>
+
+          <!-- 4 Offer & Pricing KPI Cards -->
+          <div class="kpi-row cols-4">
+            <div class="card kpi-card">
+              <div class="kpi-label">Risk-Based APR</div>
+              <div class="kpi-value mono" id="out-apr">—</div>
+              <div class="kpi-sub" id="out-apr-sub">Includes EL + margin</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Monthly Payment</div>
+              <div class="kpi-value mono" id="out-emi">—</div>
+              <div class="kpi-sub" id="out-emi-sub">Fixed amortizing</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Interest</div>
+              <div class="kpi-value mono" id="out-interest">—</div>
+              <div class="kpi-sub" id="out-total-pay">Total repaid: —</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Max Safe Loan</div>
+              <div class="kpi-value mono" id="out-max-safe">—</div>
+              <button type="button" class="link-btn hidden" id="btn-apply-max-safe">Apply this amount →</button>
+              <div class="kpi-sub" id="out-max-safe-sub">Within DTI &amp; PD cap</div>
+            </div>
+          </div>
+
+          <!-- APR Breakdown Bar + Ratios Strip -->
+          <div class="two-col-mini">
+            <div class="card">
+              <div class="card-head compact">
+                <h4>Risk-Based APR Composition</h4>
+                <span class="mono muted" id="apr-breakdown-total">—</span>
+              </div>
+              <div id="apr-stack-bar" class="apr-stack-bar"></div>
+              <div id="apr-stack-legend" class="apr-stack-legend"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head compact">
+                <h4>Key Underwriting Ratios</h4>
+                <span class="muted">Policy guardrails</span>
+              </div>
+              <div class="ratios-list" id="out-ratios"></div>
+            </div>
+          </div>
+
+          <!-- Explainability Waterfall -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Decision Explainability &amp; Reason Codes</h3>
+                <p>Exact counterfactual log-odds impact vs. median portfolio borrower (ECOA / adverse-action ready)</p>
+              </div>
+              <div class="legend-inline">
+                <span class="leg-item"><i class="dot dot-emerald"></i>Lowers Risk</span>
+                <span class="leg-item"><i class="dot dot-rose"></i>Raises Risk</span>
+              </div>
+            </div>
+            <div id="chart-attribution" class="chart-box"></div>
+            <div class="reasons-grid" id="out-reasons-detail"></div>
+          </div>
+
+          <!-- Actionable Improvement Tips / Counterfactual Coaching -->
+          <div class="card" id="tips-card">
+            <div class="card-head">
+              <div>
+                <h3>Predictable Ways to Improve Approval Odds</h3>
+                <p>Live counterfactual simulations showing exact PD reduction for each borrower action</p>
+              </div>
+            </div>
+            <div id="out-tips" class="tips-grid"></div>
+          </div>
+
+          <!-- Interactive What-If Scenario Comparison -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Interactive What-If Sensitivity Check</h3>
+                <p>Test how a change moves Default Risk, APR, and EMI compared to the saved baseline</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-set-baseline">Pin Current as Baseline</button>
+            </div>
+            <div class="whatif-compare" id="whatif-compare">
+              <div class="whatif-slot">
+                <span class="muted">Baseline</span>
+                <div class="mono whatif-main" id="wi-base-pd">—</div>
+                <span class="muted mono" id="wi-base-meta">—</span>
+              </div>
+              <div class="whatif-arrow">→</div>
+              <div class="whatif-slot current">
+                <span class="muted">Current Scenario</span>
+                <div class="mono whatif-main" id="wi-curr-pd">—</div>
+                <span class="muted mono" id="wi-curr-meta">—</span>
+              </div>
+              <div class="whatif-slot delta" id="wi-delta-slot">
+                <span class="muted">Net Change</span>
+                <div class="mono whatif-main" id="wi-delta-pd">0.0%</div>
+                <span class="muted mono" id="wi-delta-apr">No change</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Amortization & Lender Unit Economics -->
+          <div class="card">
+            <div class="card-head">
+              <div class="subtab-bar" role="tablist">
+                <button type="button" class="subtab active" data-subtab="amort">Amortization Schedule</button>
+                <button type="button" class="subtab" data-subtab="econ">Lender Unit Economics</button>
+              </div>
+              <span class="mono muted" id="amort-meta">—</span>
+            </div>
+            <div id="subtab-amort">
+              <div id="chart-amort" class="chart-box-sm"></div>
+              <div class="table-wrap compact-table">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Year</th>
+                      <th class="num">Principal Paid</th>
+                      <th class="num">Interest Paid</th>
+                      <th class="num">Total Paid</th>
+                      <th class="num">Ending Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="out-amort-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div id="subtab-econ" class="hidden">
+              <div class="econ-grid" id="out-econ-grid"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PORTFOLIO & BATCH ==================== -->
+    <section class="tab-panel" id="tab-portfolio">
+      <div class="kpi-row cols-5" id="portfolio-kpis">
+        <div class="card kpi-card"><div class="kpi-label">Applications</div><div class="kpi-value mono" id="pf-total">—</div><div class="kpi-sub">Persisted in SQLite</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Approval Rate</div><div class="kpi-value mono" id="pf-rate">—</div><div class="kpi-sub" id="pf-counts">—</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Approved Volume</div><div class="kpi-value mono" id="pf-volume">—</div><div class="kpi-sub" id="pf-req-vol">Requested: —</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Avg Approved APR</div><div class="kpi-value mono" id="pf-apr">—</div><div class="kpi-sub" id="pf-pd">Avg PD: —</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Exp. Net Profit</div><div class="kpi-value mono" id="pf-profit">—</div><div class="kpi-sub">Approved portfolio</div></div>
+      </div>
+
+      <!-- Queue Table Card -->
+      <div class="card">
+        <div class="card-head wrap-head">
+          <div>
+            <h3>Underwriting Queue</h3>
+            <p>Click any row to open full credit dossier, audit log, or apply a manual decision override</p>
+          </div>
+          <div class="toolbar">
+            <input type="search" id="pf-search" placeholder="Search name, ID, purpose…" class="search-input" />
+            <div class="filter-pills" id="pf-filter-pills">
+              <button type="button" class="active" data-filter="">All</button>
+              <button type="button" data-filter="APPROVED">Approved</button>
+              <button type="button" data-filter="MANUAL_REVIEW">Review</button>
+              <button type="button" data-filter="DECLINED">Declined</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh-pf">Refresh</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table hover-rows">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Applicant</th>
+                <th class="num">Amount</th>
+                <th class="num">Score</th>
+                <th class="num">Post-DTI</th>
+                <th class="num">PD</th>
+                <th>Tier</th>
+                <th class="num">APR</th>
+                <th class="num">Exp. Profit</th>
+                <th>Decision</th>
+                <th class="num">Action</th>
+              </tr>
+            </thead>
+            <tbody id="pf-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Batch CSV Scoring Card -->
+      <div class="card">
+        <div class="card-head wrap-head">
+          <div>
+            <h3>Batch CSV Loan Scoring</h3>
+            <p>Upload up to 500 loan applications for instant calibrated underwriting, pricing, and CSV export</p>
+          </div>
+          <div class="toolbar">
+            <a href="/api/batch/template" class="btn btn-secondary btn-sm" download>Download CSV Template</a>
+            <label class="btn btn-primary btn-sm file-btn">
+              <span>Upload &amp; Score CSV</span>
+              <input type="file" id="batch-file-input" accept=".csv" hidden />
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="btn-export-batch">Export Results CSV</button>
+          </div>
+        </div>
+        <div id="batch-dropzone" class="dropzone">
+          <svg viewBox="0 0 24 24" fill="none" class="icon-lg"><path d="M12 16V4M12 4L7.5 8.5M12 4L16.5 8.5M4 15.5V18A2 2 0 006 20H18A2 2 0 0020 18V15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><strong>Drop a CSV file here</strong> or click “Upload &amp; Score CSV” above</div>
+          <div class="muted">Supports <strong>either</strong> your raw CSV (<code>ApplicantIncome, LoanAmount, Loan_Amount_Term, Credit_History</code>) or LendIQ format (<code>annual_income, credit_score, loan_amount</code>)</div>
+        </div>
+        <div id="batch-results-area" class="hidden">
+          <div id="batch-summary-strip" class="batch-summary-strip"></div>
+          <div class="table-wrap compact-table">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Applicant</th>
+                  <th class="num">Score</th>
+                  <th class="num">Amount</th>
+                  <th class="num">Post-DTI</th>
+                  <th class="num">PD</th>
+                  <th>Tier</th>
+                  <th class="num">APR</th>
+                  <th class="num">Exp. Profit</th>
+                  <th>Decision</th>
+                </tr>
+              </thead>
+              <tbody id="batch-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MODEL & RISK LAB ==================== -->
+    <section class="tab-panel" id="tab-model">
+      <div class="card model-banner" id="model-banner">
+        <div>
+          <div class="eyebrow">Production Model Card &amp; Validation</div>
+          <h2 id="ml-model-name">LendIQ Calibrated Ensemble v1.0</h2>
+          <p id="ml-dataset-desc" class="muted">Trained on stratified consumer credit portfolios with strict domain monotonicity and Platt probability calibration.</p>
+        </div>
+        <div class="banner-badges">
+          <div class="audit-badge" id="ml-mono-badge">Checking monotonicity…</div>
+          <div class="audit-badge neutral" id="ml-fair-badge">Fair-Lending Audited</div>
+        </div>
+      </div>
+
+      <div class="kpi-row cols-5" id="model-kpis">
+        <div class="card kpi-card"><div class="kpi-label">Test ROC-AUC</div><div class="kpi-value mono" id="ml-auc">—</div><div class="kpi-sub" id="ml-cv">5-Fold CV: —</div></div>
+        <div class="card kpi-card"><div class="kpi-label">KS Statistic</div><div class="kpi-value mono" id="ml-ks">—</div><div class="kpi-sub" id="ml-gini">Gini: —</div></div>
+        <div class="card kpi-card"><div class="kpi-label">PR-AUC</div><div class="kpi-value mono" id="ml-prauc">—</div><div class="kpi-sub">Imbalanced lift</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Brier Score</div><div class="kpi-value mono" id="ml-brier">—</div><div class="kpi-sub" id="ml-logloss">Log-Loss: —</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Optimal F1</div><div class="kpi-value mono" id="ml-f1">—</div><div class="kpi-sub" id="ml-prec-rec">P/R: —</div></div>
+      </div>
+
+      <!-- Interactive Portfolio Cutoff & Profit Simulator -->
+      <div class="card">
+        <div class="card-head wrap-head">
+          <div>
+            <h3>Interactive Approval Cutoff &amp; Net Profit Simulator</h3>
+            <p>Drag the lender risk appetite slider to inspect approval volume, realized defaults, and expected portfolio P&amp;L per 1,000 applicants (held-out test set)</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-jump-optimal">Jump to Profit-Optimal Cutoff</button>
+        </div>
+        <div class="sim-controls">
+          <div class="label-row">
+            <span>Max Approved Default Probability (PD Cutoff): <strong class="mono" id="sim-cutoff-val">14.0%</strong></span>
+            <span class="muted" id="sim-optimal-hint">Optimal: —</span>
+          </div>
+          <input type="range" id="sim-cutoff-slider" min="5" max="65" step="1" value="24" />
+        </div>
+        <div class="sim-kpis" id="sim-kpis">
+          <div class="sim-kpi"><span>Approval Rate</span><strong class="mono" id="sk-approval">—</strong></div>
+          <div class="sim-kpi"><span>Realized Default Rate</span><strong class="mono" id="sk-default">—</strong></div>
+          <div class="sim-kpi"><span>Avg Approved APR</span><strong class="mono" id="sk-apr">—</strong></div>
+          <div class="sim-kpi"><span>Volume / 1k Apps</span><strong class="mono" id="sk-vol">—</strong></div>
+          <div class="sim-kpi accent"><span>Exp. Net Profit / 1k Apps</span><strong class="mono" id="sk-profit">—</strong></div>
+        </div>
+        <div id="chart-threshold" class="chart-box"></div>
+      </div>
+
+      <!-- Leaderboard Table -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Model Benchmark Leaderboard</h3>
+            <p>All models evaluated on the identical held-out stratified test split</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model Architecture</th>
+                <th class="num">ROC-AUC</th>
+                <th class="num">CV AUC</th>
+                <th class="num">PR-AUC</th>
+                <th class="num">KS Stat</th>
+                <th class="num">Brier ↓</th>
+                <th class="num">Log-Loss ↓</th>
+                <th class="num">F1</th>
+                <th class="num">Precision</th>
+                <th class="num">Recall</th>
+              </tr>
+            </thead>
+            <tbody id="ml-leaderboard-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Diagnostics 2x2 Grid -->
+      <div class="diag-grid">
+        <div class="card">
+          <div class="card-head compact">
+            <h4>ROC Curve (Discrimination)</h4>
+            <div class="legend-inline">
+              <span class="leg-item"><i class="dot dot-indigo"></i>Ensemble</span>
+              <span class="leg-item"><i class="dot dot-slate"></i>Logistic</span>
+            </div>
+          </div>
+          <div id="chart-roc" class="chart-box-md"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head compact">
+            <h4>Calibration Reliability Curve</h4>
+            <span class="muted">Observed vs Predicted PD</span>
+          </div>
+          <div id="chart-cal" class="chart-box-md"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head compact">
+            <h4>Global Feature Importance</h4>
+            <span class="muted">Permutation Δ AUC (with monotonic dir.)</span>
+          </div>
+          <div id="chart-importance" class="chart-box-md"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head compact">
+            <h4>Default Risk Separation</h4>
+            <div class="legend-inline">
+              <span class="leg-item"><i class="dot dot-emerald"></i>Repaid</span>
+              <span class="leg-item"><i class="dot dot-rose"></i>Defaulted</span>
+            </div>
+          </div>
+          <div id="chart-dist" class="chart-box-md"></div>
+        </div>
+      </div>
+
+      <!-- Monotonicity Proof Cards -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Predictability &amp; Monotonicity Verification Audit</h3>
+            <p>Automated ceteris paribus sweeps confirming zero counter-intuitive score reversals on core credit factors</p>
+          </div>
+        </div>
+        <div id="ml-mono-grid" class="mono-audit-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Application Dossier Modal -->
+  <div class="modal-backdrop hidden" id="dossier-modal">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="dossier-title">
+      <div class="modal-head">
+        <div>
+          <span class="mono muted" id="dossier-id">—</span>
+          <h3 id="dossier-title">Application Dossier</h3>
+        </div>
+        <button type="button" class="icon-close" id="btn-close-dossier" aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-body" id="dossier-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/static/charts.js?v=2.1"></script>
+  <script src="/static/app.js?v=2.1"></script>
+</body>
+</html>

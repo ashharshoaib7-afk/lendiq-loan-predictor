@@ -1,0 +1,17 @@
+services:
+  lendiq:
+    build: .
+    container_name: lendiq-app
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - LENDIQ_DB_PATH=/app/data/lendiq.db
+      - LENDIQ_APPROVE_PD_THRESHOLD=0.14
+      - LENDIQ_REVIEW_PD_THRESHOLD=0.26
+    volumes:
+      - lendiq_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  lendiq_data:
